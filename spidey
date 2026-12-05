@@ -1,0 +1,2838 @@
+:root {
+            --hud-glass: rgba(8, 12, 24, 0.62);
+            --hud-glass-strong: rgba(10, 15, 28, 0.84);
+            --hud-border: rgba(255, 255, 255, 0.14);
+            --spider-red: <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Marvel's Spider-Man: NYC Free Roam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>#f43f5e;
+            --spider-cyan: #38bdf8;
+            --spider-gold: #fbbf24;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #04060d;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+        .font-tech {
+            font-family: 'Rajdhani', sans-serif;
+        }
+        .ps5-glass {
+            background: var(--hud-glass);
+            backdrop-filter: blur(14px) saturate(150%);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            border: 1px solid var(--hud-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .ps5-glass-modal {
+            background: var(--hud-glass-strong);
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+        .ps5-btn {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.92) 0%, rgba(190, 18, 60, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 24px rgba(244, 63, 94, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .ps5-btn:hover {
+            transform: translateY(-1px) scale(1.015);
+            box-shadow: 0 0 34px rgba(244, 63, 94, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+        }
+        .ps5-btn:active {
+            transform: translateY(1px) scale(0.99);
+        }
+        .pill-btn {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            transition: all 0.18s ease;
+        }
+        .pill-btn:hover {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+        .keycap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1px 6px;
+            font-size: 10px;
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            letter-spacing: 0.05em;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(244, 63, 94, 0.25); }
+            50% { box-shadow: 0 0 22px rgba(244, 63, 94, 0.6); }
+        }
+        .crime-pulse {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full">
+
+    <!-- Main 60FPS Atmospheric Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- AAA PS5-Style Minimalist Glassmorphism HUD -->
+    <div id="hud" class="hidden absolute inset-0 pointer-events-none z-10 flex flex-col justify-between p-3 sm:p-5">
+
+        <!-- TOP BAR -->
+        <div class="flex justify-between items-start gap-3">
+
+            <!-- Top-Left: Spider-Suit Telemetry & Momentum -->
+            <div class="flex flex-col gap-2">
+                <div class="ps5-glass rounded-2xl p-3 sm:px-4 sm:py-3 text-white flex items-center gap-3.5">
+                    <!-- Radial Spider-Emblem Suit Integrity Ring -->
+                    <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+                        <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                            <circle cx="24" cy="24" r="20" fill="rgba(15,23,42,0.7)" stroke="rgba(255,255,255,0.12)" stroke-width="3.5" />
+                            <circle id="hpRing" cx="24" cy="24" r="20" fill="none" stroke="#38bdf8" stroke-width="3.5"
+                                stroke-dasharray="125.66" stroke-dashoffset="0" stroke-linecap="round"
+                                class="transition-all duration-200" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="hpText" class="font-tech text-sm font-bold leading-none text-white">100</span>
+                            <span class="text-[8px] uppercase tracking-widest text-slate-400">SUIT</span>
+                        </div>
+                    </div>
+
+                    <!-- Web-Fluid Pods & Speed Telemetry -->
+                    <div class="flex flex-col gap-1.5 min-w-[130px] sm:min-w-[165px]">
+                        <div class="flex justify-between items-baseline">
+                            <span class="font-tech text-[11px] font-bold uppercase tracking-widest text-slate-300">Web-Zip Thrusters</span>
+                            <span id="zipText" class="font-tech text-xs font-bold text-sky-400">CHARGED</span>
+                        </div>
+                        <!-- Dual Segmented Web-Zip Charge Pods -->
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <div class="h-2 bg-slate-900/90 rounded-full overflow-hidden border border-white/10">
+                                <div id="zipPod1" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-75" style="width: 100%;"></div>
+                            </div>
+                            <div class="h-2 bg-slate-900/90 rounded-full overflow-hidden border border-white/10">
+                                <div id="zipPod2" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-75" style="width: 100%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-0.5 text-[11px] text-slate-300">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-slate-400 font-tech uppercase tracking-wider">Velocity</span>
+                                <span id="speedReadout" class="font-tech font-bold text-white text-sm">0 MPH</span>
+                            </div>
+                            <div id="comboBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-tech font-bold text-xs tracking-wider">
+                                x1 FLOW
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sleek Collectible & Progression Pills -->
+                <div class="flex items-center gap-2">
+                    <div class="ps5-glass rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+                        <span class="font-tech uppercase tracking-wider text-slate-300">Spider-Bots</span>
+                        <span id="botsDisplay" class="font-tech font-bold text-amber-300 text-sm">0 / 20</span>
+                    </div>
+                    <div class="ps5-glass rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+                        <span class="font-tech uppercase tracking-wider text-slate-300">Crimes</span>
+                        <span id="crimesDisplay" class="font-tech font-bold text-rose-400 text-sm">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top-Center: PS5 Scrolling Compass & District Banner -->
+            <div class="hidden md:flex flex-col items-center gap-2 max-w-md w-full">
+                <!-- Compass Bar -->
+                <div class="ps5-glass rounded-full w-full h-9 px-4 relative overflow-hidden flex items-center justify-between">
+                    <span class="font-tech text-[11px] font-bold tracking-widest text-slate-400">W</span>
+                    <div id="compassTrack" class="relative flex-1 h-full mx-3 overflow-hidden">
+                        <!-- Compass Ticks & Dynamic Waypoints -->
+                        <div class="absolute inset-0 flex items-center justify-between opacity-30 pointer-events-none">
+                            <span class="w-px h-2 bg-white"></span><span class="w-px h-1.5 bg-white"></span>
+                            <span class="w-px h-2 bg-white"></span><span class="w-px h-1.5 bg-white"></span>
+                            <span class="w-px h-3 bg-sky-400"></span><span class="w-px h-1.5 bg-white"></span>
+                            <span class="w-px h-2 bg-white"></span><span class="w-px h-1.5 bg-white"></span>
+                            <span class="w-px h-2 bg-white"></span>
+                        </div>
+                        <div id="compassMarkers" class="absolute inset-0"></div>
+                        <div id="radarPlayer" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rotate-45 bg-sky-400 border border-white shadow-[0_0_10px_#38bdf8]"></div>
+                    </div>
+                    <span class="font-tech text-[11px] font-bold tracking-widest text-slate-400">E</span>
+                </div>
+
+                <!-- District Title Pill -->
+                <div id="districtPill" class="ps5-glass rounded-full px-5 py-1 flex items-center gap-2 transition-all duration-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                    <span id="districtName" class="font-tech text-sm font-bold tracking-[0.2em] text-white uppercase">MIDTOWN — TIMES SQUARE</span>
+                </div>
+
+                <!-- Active Crime Alert Banner -->
+                <div id="crimeBanner" class="hidden ps5-glass crime-pulse rounded-2xl px-4 py-1.5 border-rose-500/50 flex items-center gap-3">
+                    <span class="flex h-2.5 w-2.5 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+                    </span>
+                    <div class="flex items-center gap-2.5">
+                        <span id="crimeTitle" class="font-tech text-xs font-bold tracking-widest text-rose-400 uppercase">CRIME REPORTED</span>
+                        <span class="text-white/20">|</span>
+                        <span id="crimeDist" class="font-tech text-xs font-semibold text-white">320M EAST</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top-Right: Atmosphere Controls & Live Skyline Mini-Map -->
+            <div class="flex flex-col items-end gap-2 pointer-events-auto">
+                <div class="flex items-center gap-1.5">
+                    <button id="timeToggleBtn" class="pill-btn rounded-xl px-3 py-1.5 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer" title="Cycle Time of Day">
+                        <span id="timeIcon">🌇</span>
+                        <span id="timeLabel" class="font-tech tracking-wider uppercase hidden sm:inline">GOLDEN HOUR</span>
+                    </button>
+                    <button id="rainToggleBtn" class="pill-btn rounded-xl px-2.5 py-1.5 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer" title="Toggle Weather Rain">
+                        <span id="rainIcon">🌤️</span>
+                    </button>
+                    <button id="muteBtn" class="pill-btn rounded-xl px-2.5 py-1.5 text-white text-xs font-semibold cursor-pointer" title="Toggle Sound">
+                        🔊
+                    </button>
+                    <button id="helpBtn" class="pill-btn rounded-xl px-3 py-1.5 text-sky-300 font-tech text-xs font-bold tracking-wider uppercase cursor-pointer">
+                        CONTROLS
+                    </button>
+                </div>
+
+                <!-- Sleek Live Mini-Map Radar (Desktop/Tablet) -->
+                <div class="hidden sm:block ps5-glass rounded-2xl p-1.5 w-48 h-24 relative overflow-hidden">
+                    <canvas id="minimapCanvas" width="192" height="96" class="w-full h-full rounded-xl"></canvas>
+                    <div class="absolute bottom-2 left-2.5 font-tech text-[9px] font-bold tracking-widest text-white/60 uppercase pointer-events-none">
+                        NYC SAT-LINK
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile District & Crime Bar -->
+        <div class="md:hidden self-center flex flex-col items-center gap-1.5">
+            <div class="ps5-glass rounded-full px-4 py-0.5">
+                <span id="districtNameMobile" class="font-tech text-xs font-bold tracking-[0.18em] text-sky-300 uppercase">MIDTOWN — TIMES SQUARE</span>
+            </div>
+            <div id="crimeBannerMobile" class="hidden ps5-glass crime-pulse rounded-full px-3.5 py-0.5 border-rose-500/50 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span id="crimeDistMobile" class="font-tech text-[11px] font-bold text-rose-300 uppercase">CRIME ALERT</span>
+            </div>
+        </div>
+
+        <!-- BOTTOM BAR: Diegetic Keycap Bar & Responsive Touch Controls -->
+        <div class="flex justify-between items-end w-full">
+            <!-- Touch Left D-Pad -->
+            <div class="flex gap-2 pointer-events-auto lg:opacity-60 hover:opacity-100 transition-opacity">
+                <button id="btnLeft" class="ps5-glass active:bg-rose-600/80 text-white w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center text-lg font-bold shadow-lg">
+                    ◀
+                </button>
+                <button id="btnRight" class="ps5-glass active:bg-rose-600/80 text-white w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center text-lg font-bold shadow-lg">
+                    ▶
+                </button>
+            </div>
+
+            <!-- Desktop Sleek Diegetic Keycap Legend -->
+            <div class="hidden lg:flex items-center gap-4 ps5-glass rounded-full px-5 py-2 text-xs text-slate-300">
+                <div class="flex items-center gap-1.5"><span class="keycap">A</span><span class="keycap">D</span><span>Run / Climb</span></div>
+                <div class="w-px h-3 bg-white/15"></div>
+                <div class="flex items-center gap-1.5"><span class="keycap">SPACE</span><span>Jump / Flip / Vault</span></div>
+                <div class="w-px h-3 bg-white/15"></div>
+                <div class="flex items-center gap-1.5"><span class="keycap">HOLD LMB</span><span>Aim & Web-Swing</span></div>
+                <div class="w-px h-3 bg-white/15"></div>
+                <div class="flex items-center gap-1.5"><span class="keycap">RMB</span><span>Web-Zip</span></div>
+                <div class="w-px h-3 bg-white/15"></div>
+                <div class="flex items-center gap-1.5"><span class="keycap">Q</span><span>Web-Strike</span></div>
+            </div>
+
+            <!-- Touch / Quick Action Buttons -->
+            <div class="flex gap-2 pointer-events-auto lg:opacity-70 hover:opacity-100 transition-opacity">
+                <button id="btnStrike" class="ps5-glass active:bg-amber-500/80 text-amber-300 px-3 h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center font-tech text-xs font-bold tracking-wider">
+                    <span>STRIKE</span>
+                    <span class="text-[9px] text-white/60">[Q]</span>
+                </button>
+                <button id="btnZip" class="ps5-glass active:bg-sky-500/80 text-sky-300 px-3 h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center font-tech text-xs font-bold tracking-wider">
+                    <span>ZIP</span>
+                    <span class="text-[9px] text-white/60">[RMB]</span>
+                </button>
+                <button id="btnSwing" class="ps5-btn text-white px-3.5 h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center font-tech text-xs font-bold tracking-wider">
+                    <span>SWING</span>
+                    <span class="text-[9px] text-white/80">[LMB]</span>
+                </button>
+                <button id="btnJump" class="ps5-glass active:bg-emerald-500/80 text-emerald-300 px-3.5 h-12 sm:h-13 rounded-2xl flex flex-col items-center justify-center font-tech text-xs font-bold tracking-wider">
+                    <span>JUMP</span>
+                    <span class="text-[9px] text-white/60">[SPC]</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cinematic Title / Controls Overlay (Live NYC Skyline Visible Behind) -->
+    <div id="startScreen" class="absolute inset-0 flex items-center justify-center p-4 bg-gradient-to-t from-slate-950/85 via-slate-950/45 to-slate-950/65 backdrop-blur-[3px] z-30">
+        <div class="ps5-glass-modal rounded-3xl max-w-2xl w-full p-6 sm:p-8 text-white relative overflow-hidden max-h-[92vh] overflow-y-auto">
+            <!-- Subtle Accent Top Bar -->
+            <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 via-sky-400 to-rose-500"></div>
+
+            <div class="flex flex-col items-center text-center mb-6">
+                <span class="font-tech text-xs font-bold tracking-[0.3em] text-sky-400 uppercase mb-1">
+                    Open-World Traversal & Action
+                </span>
+                <h1 class="font-tech text-5xl sm:text-6xl font-bold tracking-tight text-white leading-none">
+                    SPIDER-MAN
+                </h1>
+                <p class="font-tech text-lg sm:text-xl font-semibold tracking-[0.22em] text-rose-400 uppercase mt-1">
+                    NEW YORK CITY FREE ROAM
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs sm:text-sm mb-6">
+                <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+                    <div class="font-tech font-bold text-emerald-400 text-sm tracking-wider uppercase mb-1 flex items-center justify-between">
+                        <span>Parkour & Ground Sprint</span>
+                        <span class="keycap">A / D + SPACE</span>
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">Sprint across avenues and skyscraper rooftops. Tap <strong class="text-white">Space</strong> mid-air for an acrobatic Spider-flip double jump.</p>
+                </div>
+
+                <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+                    <div class="font-tech font-bold text-amber-400 text-sm tracking-wider uppercase mb-1 flex items-center justify-between">
+                        <span>Wall-Crawling & Vaulting</span>
+                        <span class="keycap">W / S ON WALL</span>
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">Adhere to any glass or brick facade. Crawl up/down with <strong class="text-white">W / S</strong>, auto-vault ledges, or kick off with <strong class="text-white">Space</strong>.</p>
+                </div>
+
+                <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+                    <div class="font-tech font-bold text-rose-400 text-sm tracking-wider uppercase mb-1 flex items-center justify-between">
+                        <span>360° Pendulum Web-Swing</span>
+                        <span class="keycap">HOLD LMB / E</span>
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">Aim your reticle at any building anchor and hold <strong class="text-white">Left-Click</strong> (or <strong class="text-white">E</strong>) to swing. Reel web length with <strong class="text-white">W / S</strong>.</p>
+                </div>
+
+                <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5">
+                    <div class="font-tech font-bold text-sky-400 text-sm tracking-wider uppercase mb-1 flex items-center justify-between">
+                        <span>Web-Zip & Crime Combat</span>
+                        <span class="keycap">RMB / Q</span>
+                    </div>
+                    <p class="text-slate-300 text-xs leading-relaxed">Launch toward your cursor with <strong class="text-white">Right-Click / F</strong>. Press <strong class="text-white">Q</strong> near drones or thugs to unleash a Web-Strike combo.</p>
+                </div>
+            </div>
+
+            <button id="startBtn" class="ps5-btn w-full py-3.5 rounded-2xl font-tech text-xl sm:text-2xl font-bold tracking-[0.18em] text-white uppercase cursor-pointer">
+                ENTER NEW YORK CITY
+            </button>
+        </div>
+    </div>
+
+    <!-- Respawn Overlay -->
+    <div id="respawnScreen" class="hidden absolute inset-0 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md z-30">
+        <div class="ps5-glass-modal rounded-3xl max-w-md w-full p-7 text-center text-white">
+            <span class="font-tech text-xs font-bold tracking-[0.25em] text-rose-400 uppercase">Suit Telemetry Critical</span>
+            <h2 class="font-tech text-5xl font-bold text-white mt-1 mb-2">KNOCKED DOWN</h2>
+            <p class="text-slate-300 text-sm mb-6">Your Spider-Bot discoveries and crime-fighting progress are preserved.</p>
+            <button id="respawnBtn" class="ps5-btn w-full py-3 rounded-2xl font-tech text-xl font-bold tracking-[0.15em] text-white uppercase cursor-pointer">
+                RESUME PATROL
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * SPIDER-MAN: NEW YORK CITY FREE ROAM — AAA VISUAL & ATMOSPHERIC EDITION
+         * Features:
+         * - Multi-layered volumetric lighting, crepuscular sun shafts, drifting clouds & dynamic rain puddles
+         * - Iconic NYC architectural landmarks (Brooklyn Bridge, One WTC, Empire State, Chrysler Building, Times Square)
+         * - Articulated shaded Spider-Man character with procedural suit webbing, squinting lenses & IK-inspired poses
+         * - Braided dual-strand web physics, anchor burst shockwaves, and velocity wind streaks
+         * - PS5-inspired sleek glassmorphism HUD with live satellite mini-map & compass radar
+         */
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const minimapCanvas = document.getElementById('minimapCanvas');
+        const mCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
+
+        // UI Elements
+        const hud = document.getElementById('hud');
+        const startScreen = document.getElementById('startScreen');
+        const respawnScreen = document.getElementById('respawnScreen');
+        const startBtn = document.getElementById('startBtn');
+        const respawnBtn = document.getElementById('respawnBtn');
+        const helpBtn = document.getElementById('helpBtn');
+        const timeToggleBtn = document.getElementById('timeToggleBtn');
+        const timeIcon = document.getElementById('timeIcon');
+        const timeLabel = document.getElementById('timeLabel');
+        const rainToggleBtn = document.getElementById('rainToggleBtn');
+        const rainIcon = document.getElementById('rainIcon');
+        const muteBtn = document.getElementById('muteBtn');
+
+        const hpRing = document.getElementById('hpRing');
+        const hpText = document.getElementById('hpText');
+        const zipPod1 = document.getElementById('zipPod1');
+        const zipPod2 = document.getElementById('zipPod2');
+        const zipText = document.getElementById('zipText');
+        const speedReadout = document.getElementById('speedReadout');
+        const comboBadge = document.getElementById('comboBadge');
+        const botsDisplay = document.getElementById('botsDisplay');
+        const crimesDisplay = document.getElementById('crimesDisplay');
+        const districtName = document.getElementById('districtName');
+        const districtNameMobile = document.getElementById('districtNameMobile');
+        const radarPlayer = document.getElementById('radarPlayer');
+        const compassMarkers = document.getElementById('compassMarkers');
+        const crimeBanner = document.getElementById('crimeBanner');
+        const crimeBannerMobile = document.getElementById('crimeBannerMobile');
+        const crimeTitle = document.getElementById('crimeTitle');
+        const crimeDist = document.getElementById('crimeDist');
+        const crimeDistMobile = document.getElementById('crimeDistMobile');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ==========================================
+        // WEB AUDIO ENGINE (Web-Shooters, Wind & City)
+        // ==========================================
+        const AudioSys = {
+            ctx: null,
+            muted: false,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            playTone(type, startFreq, endFreq, duration, vol = 0.14) {
+                if (this.muted || !this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), this.ctx.currentTime + duration);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            playNoise(duration, filterFreq, vol = 0.08) {
+                if (this.muted || !this.ctx) return;
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = filterFreq;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start();
+            },
+            playWebShoot() {
+                this.playTone('sawtooth', 720, 1680, 0.07, 0.11);
+                this.playNoise(0.09, 2400, 0.09);
+            },
+            playWebZip() {
+                this.playTone('triangle', 320, 1950, 0.17, 0.18);
+                this.playNoise(0.16, 1800, 0.12);
+            },
+            playJump() { this.playTone('sine', 210, 490, 0.13, 0.12); },
+            playDoubleJump() { this.playTone('sine', 360, 820, 0.15, 0.14); },
+            playStrike() {
+                this.playTone('square', 190, 48, 0.14, 0.2);
+                this.playNoise(0.12, 900, 0.15);
+            },
+            playCollect() {
+                this.playTone('sine', 880, 1320, 0.11, 0.14);
+                setTimeout(() => this.playTone('sine', 1320, 1760, 0.14, 0.14), 65);
+            },
+            playCrimeAlert() {
+                this.playTone('sawtooth', 540, 740, 0.16, 0.1);
+                setTimeout(() => this.playTone('sawtooth', 740, 540, 0.2, 0.1), 160);
+            }
+        };
+
+        muteBtn.addEventListener('click', () => {
+            AudioSys.muted = !AudioSys.muted;
+            muteBtn.textContent = AudioSys.muted ? '🔇' : '🔊';
+        });
+
+        // ==========================================
+        // ATMOSPHERIC LIGHTING & WEATHER MODES
+        // ==========================================
+        const TIME_MODES = [
+            {
+                id: 'GOLDEN HOUR',
+                icon: '🌇',
+                skyTop: '#0b132b',
+                skyMid: '#3a1c54',
+                skyHor: '#f97316',
+                sunColor: '#fef08a',
+                sunCore: '#ffffff',
+                sunX: 0.74,
+                sunY: 0.56,
+                rayColor: 'rgba(253, 186, 116, 0.09)',
+                fogColor: 'rgba(251, 146, 60, 0.18)',
+                farSilhouette: '#1e1b4b',
+                midSilhouette: '#17153b',
+                windowLit: '#fde047',
+                windowCool: '#fed7aa',
+                windowAlpha: 0.78,
+                rimLight: 'rgba(253, 186, 116, 0.55)'
+            },
+            {
+                id: 'CRISP DAY',
+                icon: '☀️',
+                skyTop: '#0369a1',
+                skyMid: '#38bdf8',
+                skyHor: '#e0f2fe',
+                sunColor: '#fef9c3',
+                sunCore: '#ffffff',
+                sunX: 0.28,
+                sunY: 0.20,
+                rayColor: 'rgba(255, 255, 255, 0.08)',
+                fogColor: 'rgba(186, 230, 253, 0.26)',
+                farSilhouette: '#64748b',
+                midSilhouette: '#475569',
+                windowLit: '#bae6fd',
+                windowCool: '#e0f2fe',
+                windowAlpha: 0.35,
+                rimLight: 'rgba(255, 255, 255, 0.5)'
+            },
+            {
+                id: 'NEO-NOIR NIGHT',
+                icon: '🌙',
+                skyTop: '#02040a',
+                skyMid: '#090d1f',
+                skyHor: '#172554',
+                sunColor: '#e2e8f0',
+                sunCore: '#ffffff',
+                sunX: 0.78,
+                sunY: 0.22,
+                rayColor: 'rgba(148, 163, 184, 0.05)',
+                fogColor: 'rgba(15, 23, 42, 0.35)',
+                farSilhouette: '#090d16',
+                midSilhouette: '#0f172a',
+                windowLit: '#fef08a',
+                windowCool: '#38bdf8',
+                windowAlpha: 0.94,
+                rimLight: 'rgba(56, 189, 248, 0.5)'
+            }
+        ];
+        let timeIndex = 0;
+        let isRaining = false;
+        let rainDrops = [];
+
+        timeToggleBtn.addEventListener('click', () => {
+            timeIndex = (timeIndex + 1) % TIME_MODES.length;
+            const mode = TIME_MODES[timeIndex];
+            timeIcon.textContent = mode.icon;
+            timeLabel.textContent = mode.id;
+        });
+
+        rainToggleBtn.addEventListener('click', () => {
+            isRaining = !isRaining;
+            rainIcon.textContent = isRaining ? '🌧️' : '🌤️';
+            if (isRaining && rainDrops.length === 0) {
+                for (let i = 0; i < 220; i++) {
+                    rainDrops.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        len: 14 + Math.random() * 18,
+                        speed: 780 + Math.random() * 340
+                    });
+                }
+            }
+        });
+
+        // ==========================================
+        // OPEN-WORLD NYC CONSTANTS & WORLD DATA
+        // ==========================================
+        const WORLD_MIN_X = 0;
+        const WORLD_MAX_X = 16000;
+        const GROUND_Y = 1450;
+        const GRAVITY = 1520;
+        const WALK_SPEED = 370;
+        const SPRINT_SPEED = 530;
+        const JUMP_VELOCITY = -650;
+        const DOUBLE_JUMP_VELOCITY = -590;
+        const WALL_CLIMB_SPEED = 300;
+        const MAX_WEB_LENGTH = 580;
+        const MIN_WEB_LENGTH = 85;
+        const ZIP_COOLDOWN = 1.4;
+
+        const DISTRICTS = [
+            { start: 0, end: 4000, name: 'BROOKLYN — WATERFRONT & BRIDGE' },
+            { start: 4000, end: 8000, name: 'DOWNTOWN — FINANCIAL DISTRICT' },
+            { start: 8000, end: 12000, name: 'MIDTOWN — TIMES SQUARE' },
+            { start: 12000, end: 16000, name: 'CENTRAL PARK & UPTOWN' }
+        ];
+
+        let buildings = [];
+        let bgBuildingsFar = [];
+        let bgBuildingsMid = [];
+        let clouds = [];
+        let streetProps = [];
+        let steamVents = [];
+        let puddles = [];
+        let pedestrians = [];
+        let trafficCars = [];
+        let spiderBots = [];
+        let activeCrime = null;
+        let particles = [];
+        let shockwaves = [];
+        let floatingTexts = [];
+        let stars = [];
+
+        let gameStarted = false;
+        let isPaused = false;
+        let botsCollected = 0;
+        let totalBots = 20;
+        let crimesStopped = 0;
+        let crimeSpawnTimer = 3.5;
+        let screenShake = 0;
+        let flowCombo = 0;
+        let flowTimer = 0;
+
+        const keys = {};
+        const mouse = {
+            x: width / 2,
+            y: height / 2,
+            worldX: 8500,
+            worldY: GROUND_Y - 120,
+            leftDown: false
+        };
+
+        const camera = {
+            x: 8500 - width / 2,
+            y: GROUND_Y - height * 0.72
+        };
+
+        const player = {
+            x: 8600,
+            y: GROUND_Y - 44,
+            vx: 0,
+            vy: 0,
+            width: 24,
+            height: 46,
+            facing: 1,
+            onGround: false,
+            onWall: 0,
+            wallBuilding: null,
+            jumpsRemaining: 2,
+            flipAngle: 0,
+            isFlipping: false,
+            isSwinging: false,
+            anchor: null,
+            webLength: 0,
+            webAttachAnim: 0,
+            zipTimer: 0,
+            zipDashTimer: 0,
+            strikeTimer: 0,
+            invulnTimer: 0,
+            hp: 100,
+            maxHp: 100,
+            runCycle: 0,
+            landSquash: 0,
+            trail: []
+        };
+
+        // ==========================================
+        // PROCEDURAL ARCHITECTURAL NYC WORLD BUILDER
+        // ==========================================
+        function buildNewYorkCity() {
+            buildings = [];
+            bgBuildingsFar = [];
+            bgBuildingsMid = [];
+            clouds = [];
+            streetProps = [];
+            steamVents = [];
+            puddles = [];
+            pedestrians = [];
+            trafficCars = [];
+            spiderBots = [];
+            stars = [];
+
+            for (let i = 0; i < 160; i++) {
+                stars.push({
+                    x: Math.random() * 2400,
+                    y: Math.random() * 650,
+                    size: 0.6 + Math.random() * 1.6,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Volumetric Drifting Clouds
+            for (let i = 0; i < 18; i++) {
+                clouds.push({
+                    x: Math.random() * 3200,
+                    y: 60 + Math.random() * 260,
+                    w: 180 + Math.random() * 240,
+                    h: 34 + Math.random() * 28,
+                    speed: 8 + Math.random() * 14
+                });
+            }
+
+            // Far Parallax Skyline (Includes Iconic Landmarks)
+            for (let x = -400; x < WORLD_MAX_X + 600; x += 110 + Math.random() * 85) {
+                bgBuildingsFar.push({
+                    x,
+                    w: 95 + Math.random() * 105,
+                    h: 310 + Math.random() * 420,
+                    style: Math.random() > 0.7 ? 'STEPPED' : (Math.random() > 0.5 ? 'SPIRE' : 'FLAT')
+                });
+            }
+
+            // Mid Parallax Skyline
+            for (let x = -400; x < WORLD_MAX_X + 600; x += 140 + Math.random() * 105) {
+                bgBuildingsMid.push({
+                    x,
+                    w: 115 + Math.random() * 120,
+                    h: 260 + Math.random() * 440,
+                    hasCrown: Math.random() > 0.65
+                });
+            }
+
+            // Foreground Detailed NYC Buildings
+            let curX = 240;
+            let bIndex = 0;
+
+            while (curX < WORLD_MAX_X - 450) {
+                // Central Park Stretch (12400 - 14300)
+                if (curX > 12400 && curX < 14300) {
+                    const treeX = curX + 50;
+                    const treeH = 240 + Math.random() * 95;
+                    buildings.push({
+                        x: treeX,
+                        y: GROUND_Y - treeH,
+                        w: 105,
+                        h: treeH,
+                        type: 'PARK_TREE',
+                        foliageHue: Math.random() > 0.4 ? '#15803d' : '#166534'
+                    });
+                    curX += 250 + Math.random() * 115;
+                    continue;
+                }
+
+                const isBrooklyn = curX < 4000;
+                const isFinancial = curX >= 4000 && curX < 8000;
+                const isMidtown = curX >= 8000 && curX < 12000;
+
+                const bWidth = isFinancial
+                    ? 195 + Math.random() * 145
+                    : isMidtown
+                        ? 175 + Math.random() * 135
+                        : 165 + Math.random() * 125;
+
+                const bHeight = isFinancial
+                    ? 520 + Math.random() * 540
+                    : isMidtown
+                        ? 440 + Math.random() * 460
+                        : 280 + Math.random() * 340;
+
+                const topY = GROUND_Y - bHeight;
+
+                // Architectural facade palette
+                const palettes = isBrooklyn
+                    ? [
+                        { main: '#3b1d1e', dark: '#261112', trim: '#572a2c', glass: false },
+                        { main: '#332622', dark: '#1f1614', trim: '#4d3933', glass: false }
+                      ]
+                    : isFinancial
+                        ? [
+                            { main: '#0f1c2e', dark: '#08101c', trim: '#1e3a5f', glass: true },
+                            { main: '#132238', dark: '#091220', trim: '#284b7a', glass: true }
+                          ]
+                        : [
+                            { main: '#182234', dark: '#0d131f', trim: '#2d3f5e', glass: Math.random() > 0.4 },
+                            { main: '#242936', dark: '#14171f', trim: '#3b4357', glass: false }
+                          ];
+                const pal = palettes[Math.floor(Math.random() * palettes.length)];
+
+                // Detailed Window Grid with Interior Depth
+                const windows = [];
+                const cols = Math.floor((bWidth - 32) / 26);
+                const rows = Math.floor((bHeight - 65) / 34);
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const lit = Math.random() > 0.36;
+                        windows.push({
+                            rx: 18 + c * 26,
+                            ry: 24 + r * 34,
+                            lit,
+                            warm: Math.random() > 0.32,
+                            blinds: Math.random() > 0.55 ? (0.2 + Math.random() * 0.5) : 0
+                        });
+                    }
+                }
+
+                // Times Square Glowing LED Billboards
+                const billboards = [];
+                if (isMidtown && Math.random() > 0.22) {
+                    const ads = [
+                        { bg: '#be123c', glow: '#fb7185', title: 'DAILY BUGLE', sub: 'BREAKING NEWS • NYC' },
+                        { bg: '#0369a1', glow: '#38bdf8', title: 'OSCORP', sub: 'FUTURE TECH EXPO' },
+                        { bg: '#6d28d9', glow: '#c084fc', title: 'BROADWAY', sub: 'TONIGHT LIVE' },
+                        { bg: '#b45309', glow: '#fbbf24', title: 'F.E.A.S.T.', sub: 'QUEENS & MANHATTAN' },
+                        { bg: '#047857', glow: '#34d399', title: 'STARK', sub: 'CLEAN ENERGY NYC' }
+                    ];
+                    const ad = ads[Math.floor(Math.random() * ads.length)];
+                    billboards.push({
+                        rx: 14,
+                        ry: Math.min(bHeight - 135, 55 + Math.random() * 150),
+                        rw: bWidth - 28,
+                        rh: 74,
+                        ...ad
+                    });
+                }
+
+                // Storefront Awning Color
+                const awningColors = ['#991b1b', '#1e40af', '#065f46', '#92400e', '#3730a3'];
+
+                buildings.push({
+                    id: bIndex++,
+                    x: curX,
+                    y: topY,
+                    w: bWidth,
+                    h: bHeight,
+                    type: isFinancial ? 'SKYSCRAPER' : isMidtown ? 'MIDTOWN' : isBrooklyn ? 'BRICK' : 'UPTOWN',
+                    pal,
+                    windows,
+                    billboards,
+                    hasWaterTower: !isFinancial && Math.random() > 0.52,
+                    hasSpire: isFinancial && Math.random() > 0.42,
+                    hasHVAC: Math.random() > 0.35,
+                    hasFireEscape: !pal.glass && Math.random() > 0.45,
+                    awningColor: awningColors[Math.floor(Math.random() * awningColors.length)]
+                });
+
+                const avenueGap = 140 + Math.random() * 140;
+                curX += bWidth + avenueGap;
+            }
+
+            // Street-Level Details: Lamps, Hydrants, Steam Vents & Reflective Puddles
+            for (let x = 220; x < WORLD_MAX_X - 220; x += 260) {
+                streetProps.push({
+                    x,
+                    type: x % 520 === 0 ? 'LAMP' : 'HYDRANT'
+                });
+                if (x % 780 === 0) {
+                    steamVents.push({ x: x + 65, timer: Math.random() * 2 });
+                }
+                if (x % 520 === 260) {
+                    puddles.push({ x: x + 40, w: 65 + Math.random() * 55 });
+                }
+            }
+
+            // NYC Yellow Cabs & Vehicles with Headlights
+            for (let i = 0; i < 28; i++) {
+                const dir = Math.random() > 0.5 ? 1 : -1;
+                trafficCars.push({
+                    x: 400 + Math.random() * (WORLD_MAX_X - 800),
+                    dir,
+                    speed: (125 + Math.random() * 95) * dir,
+                    isTaxi: Math.random() > 0.25,
+                    color: ['#facc15', '#facc15', '#dc2626', '#2563eb', '#f8fafc', '#1e293b'][Math.floor(Math.random() * 6)]
+                });
+            }
+
+            // NYC Pedestrians
+            for (let i = 0; i < 48; i++) {
+                const dir = Math.random() > 0.5 ? 1 : -1;
+                pedestrians.push({
+                    x: 300 + Math.random() * (WORLD_MAX_X - 600),
+                    dir,
+                    speed: (36 + Math.random() * 34) * dir,
+                    coat: ['#38bdf8', '#f43f5e', '#a855f7', '#10b981', '#f59e0b', '#cbd5e1', '#475569'][Math.floor(Math.random() * 7)],
+                    walkPhase: Math.random() * Math.PI * 2,
+                    cheerTimer: 0
+                });
+            }
+
+            // 20 Collectible Spider-Bots on Rooftops
+            for (let i = 0; i < totalBots; i++) {
+                const ratio = (i + 0.5) / totalBots;
+                const targetX = 500 + ratio * (WORLD_MAX_X - 1000);
+                let nearestB = buildings[0];
+                let bestD = Infinity;
+                for (let b of buildings) {
+                    const d = Math.abs((b.x + b.w / 2) - targetX);
+                    if (d < bestD) {
+                        bestD = d;
+                        nearestB = b;
+                    }
+                }
+                spiderBots.push({
+                    id: i,
+                    x: nearestB.x + nearestB.w * 0.5,
+                    y: nearestB.y - 26,
+                    collected: false,
+                    bob: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        // ==========================================
+        // DYNAMIC CRIME GENERATOR
+        // ==========================================
+        function spawnCrimeEvent() {
+            if (activeCrime) return;
+
+            const offset = (Math.random() > 0.5 ? 1 : -1) * (1100 + Math.random() * 1700);
+            const crimeX = Math.max(500, Math.min(WORLD_MAX_X - 500, player.x + offset));
+            const isRooftopDroneSquad = Math.random() > 0.45;
+
+            if (isRooftopDroneSquad) {
+                let targetB = buildings[0];
+                let minD = Infinity;
+                for (let b of buildings) {
+                    const d = Math.abs((b.x + b.w / 2) - crimeX);
+                    if (d < minD) {
+                        minD = d;
+                        targetB = b;
+                    }
+                }
+                const enemies = [];
+                for (let i = 0; i < 3; i++) {
+                    enemies.push({
+                        type: 'DRONE',
+                        x: targetB.x + 40 + i * 55,
+                        y: targetB.y - 48 - (i % 2) * 32,
+                        baseY: targetB.y - 48 - (i % 2) * 32,
+                        vx: 65 * (i % 2 === 0 ? 1 : -1),
+                        hp: 2,
+                        maxHp: 2,
+                        hitFlash: 0,
+                        shootTimer: 1.6 + i * 0.6
+                    });
+                }
+                activeCrime = {
+                    title: 'SABLE DRONE ASSAULT',
+                    x: targetB.x + targetB.w / 2,
+                    y: targetB.y - 40,
+                    enemies
+                };
+            } else {
+                const enemies = [];
+                for (let i = 0; i < 3; i++) {
+                    enemies.push({
+                        type: 'THUG',
+                        x: crimeX - 65 + i * 65,
+                        y: GROUND_Y - 22,
+                        vx: 0,
+                        hp: 2,
+                        maxHp: 2,
+                        hitFlash: 0,
+                        shootTimer: 1.5 + i * 0.5
+                    });
+                }
+                activeCrime = {
+                    title: 'ARMORED CONVOY HEIST',
+                    x: crimeX,
+                    y: GROUND_Y - 30,
+                    enemies
+                };
+            }
+
+            AudioSys.playCrimeAlert();
+            crimeBanner.classList.remove('hidden');
+            crimeBannerMobile.classList.remove('hidden');
+            crimeTitle.textContent = activeCrime.title;
+        }
+
+        // ==========================================
+        // WEB-ANCHOR TARGETING & SWING PHYSICS
+        // ==========================================
+        function findWebAnchor(useCursorAim) {
+            let bestAnchor = null;
+            let bestScore = Infinity;
+
+            const aimDx = mouse.worldX - player.x;
+            const aimDy = mouse.worldY - player.y;
+            const aimLen = Math.hypot(aimDx, aimDy) || 1;
+            const aimDirX = aimDx / aimLen;
+            const aimDirY = aimDy / aimLen;
+
+            for (let b of buildings) {
+                const candidates = [
+                    { x: b.x + 12, y: b.y + 8 },
+                    { x: b.x + b.w * 0.5, y: b.y + 8 },
+                    { x: b.x + b.w - 12, y: b.y + 8 }
+                ];
+
+                if (b.h > 420) {
+                    candidates.push({ x: b.x + 12, y: b.y + 170 });
+                    candidates.push({ x: b.x + b.w - 12, y: b.y + 170 });
+                }
+
+                for (let pt of candidates) {
+                    const dx = pt.x - player.x;
+                    const dy = pt.y - player.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < MIN_WEB_LENGTH || dist > MAX_WEB_LENGTH) continue;
+                    if (dy > 45) continue;
+
+                    if (useCursorAim) {
+                        const dot = (dx / dist) * aimDirX + (dy / dist) * aimDirY;
+                        if (dot < 0.25) continue;
+                        const score = dist * (1.6 - dot);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestAnchor = pt;
+                        }
+                    } else {
+                        const forwardSign = Math.abs(player.vx) > 40 ? Math.sign(player.vx) : player.facing;
+                        if (dx * forwardSign < -60) continue;
+                        const idealDx = forwardSign * 220;
+                        const idealDy = -240;
+                        const score = Math.hypot(dx - idealDx, dy - idealDy);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            bestAnchor = pt;
+                        }
+                    }
+                }
+            }
+            return bestAnchor;
+        }
+
+        function startSwinging(useCursorAim) {
+            if (player.isSwinging) return;
+            const anchor = findWebAnchor(useCursorAim);
+            if (!anchor) return;
+
+            player.isSwinging = true;
+            player.anchor = anchor;
+            player.webAttachAnim = 1.0;
+            player.onGround = false;
+            player.onWall = 0;
+            player.isFlipping = false;
+            player.jumpsRemaining = 2;
+
+            const dist = Math.hypot(player.x - anchor.x, player.y - anchor.y);
+            player.webLength = Math.max(MIN_WEB_LENGTH, Math.min(MAX_WEB_LENGTH, dist));
+
+            flowCombo++;
+            flowTimer = 4.5;
+
+            AudioSys.playWebShoot();
+            spawnParticles(anchor.x, anchor.y, '#ffffff', 9, 130);
+            shockwaves.push({ x: anchor.x, y: anchor.y, r: 4, maxR: 34, alpha: 0.9, color: '#ffffff' });
+        }
+
+        function stopSwinging() {
+            if (!player.isSwinging) return;
+            player.isSwinging = false;
+            player.anchor = null;
+
+            if (Math.abs(player.vx) > 190) {
+                player.vy -= 140;
+                player.vx *= 1.07;
+            }
+        }
+
+        function performJump() {
+            if (player.isSwinging) {
+                stopSwinging();
+                player.vy = Math.min(player.vy - 190, -500);
+                player.isFlipping = true;
+                player.flipAngle = 0;
+                flowCombo++;
+                flowTimer = 4.5;
+                AudioSys.playDoubleJump();
+                spawnParticles(player.x, player.y, '#38bdf8', 8, 120);
+                return;
+            }
+
+            if (player.onWall !== 0) {
+                const kickDir = -player.onWall;
+                player.vx = kickDir * 490;
+                player.vy = JUMP_VELOCITY * 0.96;
+                player.facing = kickDir;
+                player.onWall = 0;
+                player.jumpsRemaining = 1;
+                player.isFlipping = true;
+                player.flipAngle = 0;
+                AudioSys.playJump();
+                spawnParticles(player.x, player.y, '#e2e8f0', 9, 140);
+                return;
+            }
+
+            if (player.onGround) {
+                player.vy = JUMP_VELOCITY;
+                player.onGround = false;
+                player.jumpsRemaining = 1;
+                AudioSys.playJump();
+                spawnParticles(player.x, player.y + player.height / 2, '#cbd5e1', 7, 95);
+                return;
+            }
+
+            if (player.jumpsRemaining > 0) {
+                player.vy = DOUBLE_JUMP_VELOCITY;
+                player.jumpsRemaining--;
+                player.isFlipping = true;
+                player.flipAngle = 0;
+                AudioSys.playDoubleJump();
+                spawnParticles(player.x, player.y, '#38bdf8', 12, 150);
+            }
+        }
+
+        function triggerWebZip() {
+            if (player.zipTimer > 0) return;
+
+            stopSwinging();
+            player.onWall = 0;
+            player.onGround = false;
+
+            let dx = mouse.worldX - player.x;
+            let dy = mouse.worldY - player.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 30) {
+                dx = player.facing * 420;
+                dy = -165;
+            }
+
+            const angle = Math.atan2(dy, dx);
+            const zipSpeed = 1020;
+            player.vx = Math.cos(angle) * zipSpeed;
+            player.vy = Math.sin(angle) * zipSpeed - 95;
+            player.facing = player.vx >= 0 ? 1 : -1;
+
+            player.zipTimer = ZIP_COOLDOWN;
+            player.zipDashTimer = 0.26;
+            player.isFlipping = true;
+            player.flipAngle = 0;
+            player.jumpsRemaining = 2;
+            flowCombo++;
+            flowTimer = 4.5;
+
+            AudioSys.playWebZip();
+            screenShake = 6;
+            spawnParticles(player.x, player.y, '#38bdf8', 18, 250);
+            shockwaves.push({ x: player.x, y: player.y, r: 8, maxR: 65, alpha: 0.85, color: '#38bdf8' });
+            addFloatingText(player.x, player.y - 32, 'WEB-ZIP', '#38bdf8');
+        }
+
+        function performWebStrike() {
+            player.strikeTimer = 0.24;
+            AudioSys.playStrike();
+
+            if (!activeCrime) {
+                spawnParticles(player.x + player.facing * 24, player.y, '#ffffff', 6, 120);
+                return;
+            }
+
+            let nearestEnemy = null;
+            let minDist = 280;
+            for (let e of activeCrime.enemies) {
+                const d = Math.hypot(e.x - player.x, e.y - player.y);
+                if (d < minDist) {
+                    minDist = d;
+                    nearestEnemy = e;
+                }
+            }
+
+            if (nearestEnemy) {
+                stopSwinging();
+                player.x = nearestEnemy.x - player.facing * 24;
+                player.y = nearestEnemy.y - 8;
+                player.vy = -230;
+                player.vx = player.facing * 190;
+                player.isFlipping = true;
+                player.flipAngle = 0;
+
+                nearestEnemy.hp -= 1;
+                nearestEnemy.hitFlash = 0.22;
+                screenShake = 8;
+                flowCombo += 2;
+                flowTimer = 5.0;
+
+                spawnParticles(nearestEnemy.x, nearestEnemy.y, '#fbbf24', 16, 240);
+                shockwaves.push({ x: nearestEnemy.x, y: nearestEnemy.y, r: 6, maxR: 55, alpha: 0.95, color: '#fbbf24' });
+                addFloatingText(nearestEnemy.x, nearestEnemy.y - 26, 'WEB-STRIKE!', '#fbbf24');
+
+                if (nearestEnemy.hp <= 0) {
+                    spawnParticles(nearestEnemy.x, nearestEnemy.y, '#f43f5e', 24, 280);
+                    activeCrime.enemies = activeCrime.enemies.filter(en => en !== nearestEnemy);
+                }
+
+                if (activeCrime.enemies.length === 0) {
+                    crimesStopped++;
+                    player.hp = Math.min(player.maxHp, player.hp + 25);
+                    addFloatingText(player.x, player.y - 46, 'CRIME STOPPED • +25 SUIT', '#34d399');
+                    AudioSys.playCollect();
+                    activeCrime = null;
+                    crimeBanner.classList.add('hidden');
+                    crimeBannerMobile.classList.add('hidden');
+                    crimeSpawnTimer = 5.5;
+                }
+            }
+        }
+
+        // ==========================================
+        // INPUT HANDLERS
+        // ==========================================
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (!gameStarted || isPaused) return;
+            if (e.repeat) return;
+
+            if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowUp') {
+                if (!player.isSwinging && player.onWall === 0) {
+                    e.preventDefault();
+                    performJump();
+                } else if (e.code === 'Space') {
+                    e.preventDefault();
+                    performJump();
+                }
+            } else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                e.preventDefault();
+                startSwinging(false);
+            } else if (e.code === 'KeyF') {
+                e.preventDefault();
+                triggerWebZip();
+            } else if (e.code === 'KeyQ' || e.code === 'KeyJ') {
+                e.preventDefault();
+                performWebStrike();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+            if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                stopSwinging();
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (!gameStarted || isPaused) return;
+            AudioSys.init();
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+
+            if (e.button === 2) {
+                triggerWebZip();
+                return;
+            }
+
+            if (e.button === 0) {
+                mouse.leftDown = true;
+                if (activeCrime) {
+                    for (let en of activeCrime.enemies) {
+                        if (Math.hypot(en.x - player.x, en.y - player.y) < 200 &&
+                            Math.hypot(en.x - mouse.worldX, en.y - mouse.worldY) < 95) {
+                            performWebStrike();
+                            return;
+                        }
+                    }
+                }
+                startSwinging(true);
+            }
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) {
+                mouse.leftDown = false;
+                stopSwinging();
+            }
+        });
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+        function bindHoldButton(btn, keyCode) {
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); AudioSys.init(); keys[keyCode] = true; });
+            btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyCode] = false; });
+            btn.addEventListener('mousedown', () => { AudioSys.init(); keys[keyCode] = true; });
+            btn.addEventListener('mouseup', () => { keys[keyCode] = false; });
+            btn.addEventListener('mouseleave', () => { keys[keyCode] = false; });
+        }
+        bindHoldButton(document.getElementById('btnLeft'), 'ArrowLeft');
+        bindHoldButton(document.getElementById('btnRight'), 'ArrowRight');
+
+        const btnJump = document.getElementById('btnJump');
+        btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); AudioSys.init(); performJump(); });
+        btnJump.addEventListener('mousedown', () => { AudioSys.init(); performJump(); });
+
+        const btnSwing = document.getElementById('btnSwing');
+        btnSwing.addEventListener('touchstart', (e) => { e.preventDefault(); AudioSys.init(); startSwinging(false); });
+        btnSwing.addEventListener('touchend', (e) => { e.preventDefault(); stopSwinging(); });
+        btnSwing.addEventListener('mousedown', () => { AudioSys.init(); startSwinging(false); });
+        btnSwing.addEventListener('mouseup', () => { stopSwinging(); });
+
+        const btnZip = document.getElementById('btnZip');
+        btnZip.addEventListener('touchstart', (e) => { e.preventDefault(); AudioSys.init(); triggerWebZip(); });
+        btnZip.addEventListener('mousedown', () => { AudioSys.init(); triggerWebZip(); });
+
+        const btnStrike = document.getElementById('btnStrike');
+        btnStrike.addEventListener('touchstart', (e) => { e.preventDefault(); AudioSys.init(); performWebStrike(); });
+        btnStrike.addEventListener('mousedown', () => { AudioSys.init(); performWebStrike(); });
+
+        startBtn.addEventListener('click', () => {
+            AudioSys.init();
+            startScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            gameStarted = true;
+            isPaused = false;
+        });
+
+        helpBtn.addEventListener('click', () => {
+            startScreen.classList.remove('hidden');
+            isPaused = true;
+        });
+
+        respawnBtn.addEventListener('click', () => {
+            player.hp = player.maxHp;
+            player.y = GROUND_Y - 320;
+            player.vx = 0;
+            player.vy = 0;
+            player.isSwinging = false;
+            player.invulnTimer = 2.0;
+            respawnScreen.classList.add('hidden');
+            isPaused = false;
+        });
+
+        // ==========================================
+        // PARTICLE & SHOCKWAVE HELPERS
+        // ==========================================
+        function spawnParticles(x, y, color, count, speed) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = (0.3 + Math.random() * 0.7) * speed;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(a) * s,
+                    vy: Math.sin(a) * s,
+                    life: 0.32 + Math.random() * 0.25,
+                    maxLife: 0.57,
+                    color,
+                    size: 2.2 + Math.random() * 3
+                });
+            }
+        }
+
+        function addFloatingText(x, y, text, color) {
+            floatingTexts.push({ x, y, text, color, life: 1.05 });
+        }
+
+        // ==========================================
+        // MAIN PHYSICS & WORLD SIMULATION
+        // ==========================================
+        function update(dt) {
+            dt = Math.min(dt, 0.04);
+
+            // Always animate background clouds, rain, traffic & steam even behind title screen!
+            for (let c of clouds) {
+                c.x += c.speed * dt;
+                if (c.x > 3200) c.x = -c.w;
+            }
+            if (isRaining) {
+                for (let r of rainDrops) {
+                    r.x -= r.speed * 0.22 * dt;
+                    r.y += r.speed * dt;
+                    if (r.y > height) { r.y = -20; r.x = Math.random() * (width + 200); }
+                }
+            }
+            for (let car of trafficCars) {
+                car.x += car.speed * dt;
+                if (car.x > WORLD_MAX_X + 200) car.x = -200;
+                if (car.x < -200) car.x = WORLD_MAX_X + 200;
+            }
+            for (let ped of pedestrians) {
+                ped.x += ped.speed * dt;
+                ped.walkPhase += Math.abs(ped.speed) * dt * 0.22;
+                if (ped.x > WORLD_MAX_X - 100 || ped.x < 100) ped.speed *= -1;
+                if (Math.abs(ped.x - player.x) < 160 && Math.abs(GROUND_Y - player.y) < 180) {
+                    ped.cheerTimer = 1.0;
+                } else if (ped.cheerTimer > 0) {
+                    ped.cheerTimer -= dt;
+                }
+            }
+            for (let sv of steamVents) {
+                sv.timer -= dt;
+                if (sv.timer <= 0) {
+                    sv.timer = 0.14;
+                    if (Math.abs(sv.x - camera.x - width / 2) < width * 0.7) {
+                        particles.push({
+                            x: sv.x + (Math.random() - 0.5) * 10,
+                            y: GROUND_Y - 4,
+                            vx: (Math.random() - 0.5) * 18,
+                            vy: -45 - Math.random() * 35,
+                            life: 0.9,
+                            maxLife: 0.9,
+                            color: 'rgba(226, 232, 240, 0.28)',
+                            size: 6 + Math.random() * 7
+                        });
+                    }
+                }
+            }
+
+            if (!gameStarted || isPaused) {
+                // Update ambient particles on start screen
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+                return;
+            }
+
+            mouse.worldX = mouse.x + camera.x;
+            mouse.worldY = mouse.y + camera.y;
+
+            if (player.zipTimer > 0) player.zipTimer = Math.max(0, player.zipTimer - dt);
+            if (player.zipDashTimer > 0) player.zipDashTimer = Math.max(0, player.zipDashTimer - dt);
+            if (player.strikeTimer > 0) player.strikeTimer = Math.max(0, player.strikeTimer - dt);
+            if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+            if (player.webAttachAnim > 0) player.webAttachAnim = Math.max(0, player.webAttachAnim - dt * 5);
+            if (player.landSquash > 0) player.landSquash = Math.max(0, player.landSquash - dt * 5);
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 35);
+            if (flowTimer > 0) {
+                flowTimer -= dt;
+                if (flowTimer <= 0) flowCombo = 0;
+            }
+
+            const moveLeft = keys['KeyA'] || keys['ArrowLeft'];
+            const moveRight = keys['KeyD'] || keys['ArrowRight'];
+            const moveUp = keys['KeyW'] || keys['ArrowUp'];
+            const moveDown = keys['KeyS'] || keys['ArrowDown'];
+            const inputX = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+
+            if (inputX !== 0 && !player.isSwinging) {
+                player.facing = inputX;
+            }
+
+            // 1. Pendulum Web-Swinging
+            if (player.isSwinging && player.anchor) {
+                player.vy += GRAVITY * dt;
+                if (moveUp) player.webLength = Math.max(MIN_WEB_LENGTH, player.webLength - 270 * dt);
+                if (moveDown) player.webLength = Math.min(MAX_WEB_LENGTH, player.webLength + 270 * dt);
+
+                const dx = player.x - player.anchor.x;
+                const dy = player.y - player.anchor.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist > 0.001) {
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+
+                    if (inputX !== 0) {
+                        player.vx += inputX * 540 * dt;
+                        player.facing = inputX;
+                    }
+
+                    if (dist >= player.webLength) {
+                        player.x = player.anchor.x + nx * player.webLength;
+                        player.y = player.anchor.y + ny * player.webLength;
+                        const radialVel = player.vx * nx + player.vy * ny;
+                        if (radialVel > 0) {
+                            player.vx -= radialVel * nx;
+                            player.vy -= radialVel * ny;
+                        }
+                    }
+                }
+            }
+            // 2. Wall-Crawling
+            else if (player.onWall !== 0) {
+                player.vx = 0;
+                player.vy = 0;
+                player.jumpsRemaining = 2;
+
+                if (moveUp) player.vy = -WALL_CLIMB_SPEED;
+                else if (moveDown) player.vy = WALL_CLIMB_SPEED * 1.25;
+
+                if ((player.onWall === 1 && moveLeft) || (player.onWall === -1 && moveRight)) {
+                    player.onWall = 0;
+                    player.vx = inputX * 220;
+                }
+
+                // Auto-vault over roof ledge
+                if (player.wallBuilding && player.y + player.height * 0.4 < player.wallBuilding.y) {
+                    player.x += player.onWall * 24;
+                    player.y = player.wallBuilding.y - player.height / 2;
+                    player.vy = -190;
+                    player.onWall = 0;
+                    player.onGround = true;
+                }
+            }
+            // 3. Running & Air Acrobatics
+            else {
+                player.vy += GRAVITY * dt;
+
+                if (player.onGround) {
+                    if (inputX !== 0) {
+                        const targetVx = inputX * SPRINT_SPEED;
+                        player.vx += (targetVx - player.vx) * Math.min(1, dt * 16);
+                        player.runCycle += Math.abs(player.vx) * dt * 0.045;
+                    } else {
+                        player.vx *= Math.pow(0.001, dt);
+                        if (Math.abs(player.vx) < 8) player.vx = 0;
+                    }
+                } else {
+                    if (inputX !== 0 && player.zipDashTimer <= 0) {
+                        const airAccel = 840;
+                        if (Math.abs(player.vx) < WALK_SPEED || Math.sign(player.vx) !== inputX) {
+                            player.vx += inputX * airAccel * dt;
+                        }
+                    }
+                    player.vx *= 0.996;
+                }
+            }
+
+            player.vx = Math.max(-1320, Math.min(1320, player.vx));
+            player.vy = Math.max(-1320, Math.min(1380, player.vy));
+
+            const prevY = player.y;
+            const prevX = player.x;
+            const wasInAir = !player.onGround;
+            const impactVy = player.vy;
+
+            player.x += player.vx * dt;
+            player.y += player.vy * dt;
+
+            if (player.x < WORLD_MIN_X + 40) { player.x = WORLD_MIN_X + 40; player.vx = Math.max(0, player.vx); }
+            if (player.x > WORLD_MAX_X - 40) { player.x = WORLD_MAX_X - 40; player.vx = Math.min(0, player.vx); }
+
+            player.onGround = false;
+            const wasOnWall = player.onWall;
+            player.onWall = 0;
+            player.wallBuilding = null;
+
+            const halfW = player.width / 2;
+            const halfH = player.height / 2;
+
+            for (let b of buildings) {
+                if (b.type === 'PARK_TREE') continue;
+
+                if (player.x + halfW > b.x && player.x - halfW < b.x + b.w) {
+                    if (prevY + halfH <= b.y + 14 && player.y + halfH >= b.y && player.vy >= 0) {
+                        player.y = b.y - halfH;
+                        player.vy = 0;
+                        player.onGround = true;
+                        player.jumpsRemaining = 2;
+                        player.isFlipping = false;
+                        if (wasInAir && impactVy > 480) {
+                            player.landSquash = 1.0;
+                            spawnParticles(player.x, b.y, '#cbd5e1', 10, 140);
+                        }
+                    }
+                }
+
+                if (player.y + halfH > b.y + 10 && player.y - halfH < b.y + b.h) {
+                    if (prevX + halfW <= b.x + 8 && player.x + halfW >= b.x) {
+                        player.x = b.x - halfW;
+                        player.vx = 0;
+                        if (!player.onGround && !player.isSwinging && (moveRight || wasOnWall === 1 || moveUp)) {
+                            player.onWall = 1;
+                            player.wallBuilding = b;
+                            player.facing = 1;
+                            player.isFlipping = false;
+                        }
+                    } else if (prevX - halfW >= b.x + b.w - 8 && player.x - halfW <= b.x + b.w) {
+                        player.x = b.x + b.w + halfW;
+                        player.vx = 0;
+                        if (!player.onGround && !player.isSwinging && (moveLeft || wasOnWall === -1 || moveUp)) {
+                            player.onWall = -1;
+                            player.wallBuilding = b;
+                            player.facing = -1;
+                            player.isFlipping = false;
+                        }
+                    }
+                }
+            }
+
+            if (player.y + halfH >= GROUND_Y) {
+                player.y = GROUND_Y - halfH;
+                player.vy = 0;
+                player.onGround = true;
+                player.jumpsRemaining = 2;
+                player.isFlipping = false;
+                if (wasInAir && impactVy > 480) {
+                    player.landSquash = 1.0;
+                    spawnParticles(player.x, GROUND_Y, '#94a3b8', 12, 150);
+                }
+                if (player.isSwinging) stopSwinging();
+            }
+
+            if (player.isFlipping) player.flipAngle += player.facing * 14 * dt;
+            else player.flipAngle = 0;
+
+            if (Math.hypot(player.vx, player.vy) > 490 || player.zipDashTimer > 0) {
+                player.trail.push({ x: player.x, y: player.y, alpha: 0.65 });
+            }
+            if (player.trail.length > 14) player.trail.shift();
+            player.trail.forEach(t => t.alpha *= 0.86);
+
+            const lookAheadX = player.vx * 0.24;
+            const targetCamX = Math.max(0, Math.min(WORLD_MAX_X - width, player.x + lookAheadX - width * 0.5));
+            const targetCamY = Math.min(GROUND_Y - height + 80, player.y - height * 0.56);
+            camera.x += (targetCamX - camera.x) * Math.min(1, dt * 9.5);
+            camera.y += (targetCamY - camera.y) * Math.min(1, dt * 8.5);
+
+            // Spider-Bots Collection
+            for (let bot of spiderBots) {
+                if (bot.collected) continue;
+                bot.bob += dt * 4;
+                if (Math.hypot(player.x - bot.x, player.y - bot.y) < 44) {
+                    bot.collected = true;
+                    botsCollected++;
+                    AudioSys.playCollect();
+                    spawnParticles(bot.x, bot.y, '#fbbf24', 18, 190);
+                    shockwaves.push({ x: bot.x, y: bot.y, r: 5, maxR: 50, alpha: 0.9, color: '#fbbf24' });
+                    addFloatingText(bot.x, bot.y - 22, `SPIDER-BOT ${botsCollected}/${totalBots}`, '#fbbf24');
+                }
+            }
+
+            // Crime Events
+            if (!activeCrime) {
+                crimeSpawnTimer -= dt;
+                if (crimeSpawnTimer <= 0) spawnCrimeEvent();
+            } else {
+                for (let e of activeCrime.enemies) {
+                    if (e.hitFlash > 0) e.hitFlash -= dt;
+                    if (e.type === 'DRONE') {
+                        e.x += e.vx * dt;
+                        e.y = e.baseY + Math.sin(Date.now() * 0.004 + e.x * 0.01) * 18;
+                        if (Math.abs(e.x - activeCrime.x) > 150) e.vx *= -1;
+                    }
+
+                    const distToPlayer = Math.hypot(e.x - player.x, e.y - player.y);
+                    if (distToPlayer < 240) {
+                        e.shootTimer -= dt;
+                        if (e.shootTimer <= 0) {
+                            e.shootTimer = 2.2;
+                            if (distToPlayer < 145 && player.invulnTimer <= 0 && player.strikeTimer <= 0) {
+                                player.hp = Math.max(0, player.hp - 12);
+                                player.invulnTimer = 0.85;
+                                screenShake = 6;
+                                addFloatingText(player.x, player.y - 26, '-12 SUIT', '#f43f5e');
+                                if (player.hp <= 0) {
+                                    isPaused = true;
+                                    respawnScreen.classList.remove('hidden');
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Particles, Shockwaves & Floating Text
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.r += (sw.maxR - sw.r) * dt * 11;
+                sw.alpha -= dt * 2.4;
+                if (sw.alpha <= 0) shockwaves.splice(i, 1);
+            }
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 42 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            // Radial Suit Integrity Ring (circumference = 125.66)
+            const hpRatio = player.hp / player.maxHp;
+            hpRing.style.strokeDashoffset = (125.66 * (1 - hpRatio)).toFixed(2);
+            hpRing.style.stroke = hpRatio > 0.5 ? '#38bdf8' : (hpRatio > 0.25 ? '#fbbf24' : '#f43f5e');
+            hpText.textContent = Math.round(player.hp);
+
+            // Web-Zip Dual Pods
+            const zipRatio = Math.max(0, Math.min(1, (ZIP_COOLDOWN - player.zipTimer) / ZIP_COOLDOWN));
+            zipPod1.style.width = `${Math.min(100, zipRatio * 200)}%`;
+            zipPod2.style.width = `${Math.max(0, (zipRatio - 0.5) * 200)}%`;
+            zipText.textContent = player.zipTimer <= 0 ? 'CHARGED' : `${player.zipTimer.toFixed(1)}S`;
+            zipText.className = player.zipTimer <= 0
+                ? 'font-tech text-xs font-bold text-sky-400'
+                : 'font-tech text-xs font-bold text-slate-400';
+
+            // Velocity Readout (MPH)
+            const mph = Math.round(Math.hypot(player.vx, player.vy) * 0.085);
+            speedReadout.textContent = `${mph} MPH`;
+
+            // Flow Combo Badge
+            if (flowCombo >= 2) {
+                comboBadge.classList.remove('hidden');
+                const tier = flowCombo >= 8 ? 'SPECTACULAR!' : flowCombo >= 5 ? 'AMAZING!' : 'FLOW';
+                comboBadge.textContent = `x${flowCombo} ${tier}`;
+            } else {
+                comboBadge.classList.add('hidden');
+            }
+
+            botsDisplay.textContent = `${botsCollected} / ${totalBots}`;
+            crimesDisplay.textContent = crimesStopped;
+
+            let curDist = DISTRICTS[0];
+            for (let d of DISTRICTS) {
+                if (player.x >= d.start && player.x < d.end) {
+                    curDist = d;
+                    break;
+                }
+            }
+            districtName.textContent = curDist.name;
+            districtNameMobile.textContent = curDist.name;
+
+            const pct = (player.x / WORLD_MAX_X) * 100;
+            radarPlayer.style.left = `${Math.max(2, Math.min(98, pct))}%`;
+
+            // Compass Crime Marker
+            if (activeCrime) {
+                const crimePct = (activeCrime.x / WORLD_MAX_X) * 100;
+                compassMarkers.innerHTML = `<div style="left:${crimePct}%" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></div>`;
+
+                const dx = activeCrime.x - player.x;
+                const meters = Math.round(Math.abs(dx) / 25);
+                const dirStr = dx >= 0 ? 'EAST' : 'WEST';
+                const label = meters < 12 ? 'IN COMBAT — PRESS Q / CLICK' : `${meters}M ${dirStr}`;
+                crimeDist.textContent = label;
+                crimeDistMobile.textContent = `${activeCrime.title} • ${label}`;
+            } else {
+                compassMarkers.innerHTML = '';
+            }
+
+            renderMiniMap();
+        }
+
+        function renderMiniMap() {
+            if (!mCtx) return;
+            const mw = minimapCanvas.width;
+            const mh = minimapCanvas.height;
+            mCtx.clearRect(0, 0, mw, mh);
+
+            mCtx.fillStyle = 'rgba(6, 10, 20, 0.85)';
+            mCtx.fillRect(0, 0, mw, mh);
+
+            // View window centered on player (spans 3600px of world)
+            const span = 3800;
+            const leftWorld = player.x - span / 2;
+            const scaleX = mw / span;
+            const scaleY = (mh - 12) / 1150;
+            const baseMapY = mh - 8;
+
+            // Ground line
+            mCtx.strokeStyle = 'rgba(255,255,255,0.2)';
+            mCtx.lineWidth = 1;
+            mCtx.beginPath();
+            mCtx.moveTo(0, baseMapY);
+            mCtx.lineTo(mw, baseMapY);
+            mCtx.stroke();
+
+            // Buildings silhouettes
+            mCtx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+            for (let b of buildings) {
+                if (b.x + b.w < leftWorld || b.x > leftWorld + span) continue;
+                const bx = (b.x - leftWorld) * scaleX;
+                const bw = Math.max(2, b.w * scaleX);
+                const bh = b.h * scaleY;
+                mCtx.fillRect(bx, baseMapY - bh, bw, bh);
+            }
+
+            // Spider-Bots on Mini-Map
+            mCtx.fillStyle = '#fbbf24';
+            for (let bot of spiderBots) {
+                if (bot.collected) continue;
+                if (bot.x < leftWorld || bot.x > leftWorld + span) continue;
+                const bx = (bot.x - leftWorld) * scaleX;
+                const by = baseMapY - (GROUND_Y - bot.y) * scaleY;
+                mCtx.beginPath();
+                mCtx.arc(bx, by, 2.2, 0, Math.PI * 2);
+                mCtx.fill();
+            }
+
+            // Active Crime Pulse on Mini-Map
+            if (activeCrime) {
+                const cx = Math.max(6, Math.min(mw - 6, (activeCrime.x - leftWorld) * scaleX));
+                const cy = baseMapY - (GROUND_Y - activeCrime.y) * scaleY;
+                mCtx.fillStyle = '#f43f5e';
+                mCtx.beginPath();
+                mCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+                mCtx.fill();
+            }
+
+            // Player Triangle/Dot
+            const px = mw / 2;
+            const py = baseMapY - (GROUND_Y - player.y) * scaleY;
+            mCtx.fillStyle = '#38bdf8';
+            mCtx.beginPath();
+            mCtx.arc(px, py, 3.2, 0, Math.PI * 2);
+            mCtx.fill();
+            mCtx.strokeStyle = '#ffffff';
+            mCtx.lineWidth = 1.2;
+            mCtx.stroke();
+        }
+
+        // ==========================================
+        // PHOTOREALISTIC-STYLE LAYERED RENDERER
+        // ==========================================
+        function drawAtmosphereAndSkyline() {
+            const mode = TIME_MODES[timeIndex];
+
+            // 1. Multi-stop Atmospheric Sky Gradient
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
+            skyGrad.addColorStop(0, mode.skyTop);
+            skyGrad.addColorStop(0.55, mode.skyMid);
+            skyGrad.addColorStop(1, mode.skyHor);
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // 2. Stars (Sunset & Night)
+            if (mode.id !== 'CRISP DAY') {
+                ctx.fillStyle = '#ffffff';
+                for (let s of stars) {
+                    const alpha = (mode.id === 'NEO-NOIR NIGHT' ? 0.8 : 0.35) * (0.5 + 0.5 * Math.sin(Date.now() * 0.0025 + s.phase));
+                    ctx.globalAlpha = alpha;
+                    ctx.beginPath();
+                    ctx.arc((s.x - camera.x * 0.03 + 2400) % width, s.y % (height * 0.58), s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // 3. Sun / Moon + Volumetric Bloom & Crepuscular Light Shafts
+            const sunX = width * mode.sunX;
+            const sunY = height * mode.sunY;
+
+            // Crepuscular Sun Rays
+            ctx.save();
+            ctx.translate(sunX, sunY);
+            for (let i = 0; i < 7; i++) {
+                const angle = -0.35 + i * 0.28 + Math.sin(Date.now() * 0.0003 + i) * 0.03;
+                ctx.save();
+                ctx.rotate(angle);
+                const rayGrad = ctx.createLinearGradient(0, 0, 0, height * 1.1);
+                rayGrad.addColorStop(0, mode.rayColor);
+                rayGrad.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = rayGrad;
+                ctx.beginPath();
+                ctx.moveTo(-25, 0);
+                ctx.lineTo(25, 0);
+                ctx.lineTo(140, height * 1.1);
+                ctx.lineTo(-140, height * 1.1);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+
+            // Outer Solar Corona
+            const corona = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 240);
+            corona.addColorStop(0, mode.sunColor);
+            corona.addColorStop(0.35, mode.rayColor);
+            corona.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = corona;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 240, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Crisp Solar/Lunar Disc
+            ctx.fillStyle = mode.sunCore;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 38, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4. Drifting Volumetric Clouds
+            for (let c of clouds) {
+                const cx = (c.x - camera.x * 0.08 + 3200) % (width + c.w * 2) - c.w;
+                const cGrad = ctx.createLinearGradient(cx, c.y - c.h, cx, c.y + c.h);
+                cGrad.addColorStop(0, mode.id === 'CRISP DAY' ? 'rgba(255,255,255,0.65)' : 'rgba(253,186,116,0.22)');
+                cGrad.addColorStop(1, 'rgba(255,255,255,0)');
+                ctx.fillStyle = cGrad;
+                ctx.beginPath();
+                ctx.ellipse(cx, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const baseHorizon = GROUND_Y - camera.y;
+
+            // 5. Iconic Background Landmarks (Brooklyn Bridge, One WTC, Empire State)
+            drawIconicLandmarks(baseHorizon, mode);
+
+            // 6. Far Parallax Skyline + Atmospheric Depth Haze
+            ctx.fillStyle = mode.farSilhouette;
+            for (let b of bgBuildingsFar) {
+                const sx = b.x - camera.x * 0.18;
+                if (sx + b.w < -60 || sx > width + 60) continue;
+                ctx.fillRect(sx, baseHorizon - b.h, b.w, b.h + 250);
+                if (b.style === 'STEPPED') {
+                    ctx.fillRect(sx + b.w * 0.2, baseHorizon - b.h - 28, b.w * 0.6, 28);
+                } else if (b.style === 'SPIRE') {
+                    ctx.fillRect(sx + b.w * 0.48, baseHorizon - b.h - 55, 4, 55);
+                }
+            }
+
+            // Atmospheric Haze Layer 1
+            const haze1 = ctx.createLinearGradient(0, baseHorizon - 420, 0, baseHorizon);
+            haze1.addColorStop(0, 'rgba(0,0,0,0)');
+            haze1.addColorStop(1, mode.fogColor);
+            ctx.fillStyle = haze1;
+            ctx.fillRect(0, baseHorizon - 420, width, 420);
+
+            // 7. Mid Parallax Skyline
+            ctx.fillStyle = mode.midSilhouette;
+            for (let b of bgBuildingsMid) {
+                const sx = b.x - camera.x * 0.42;
+                if (sx + b.w < -60 || sx > width + 60) continue;
+                ctx.fillRect(sx, baseHorizon - b.h, b.w, b.h + 250);
+                if (b.hasCrown) {
+                    ctx.beginPath();
+                    ctx.moveTo(sx + b.w * 0.25, baseHorizon - b.h);
+                    ctx.lineTo(sx + b.w * 0.5, baseHorizon - b.h - 36);
+                    ctx.lineTo(sx + b.w * 0.75, baseHorizon - b.h);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawIconicLandmarks(baseHorizon, mode) {
+            ctx.save();
+            ctx.fillStyle = mode.farSilhouette;
+            ctx.strokeStyle = mode.farSilhouette;
+
+            // Brooklyn Bridge in Brooklyn Waterfront Parallax
+            const bridgeX = 320 - camera.x * 0.16;
+            if (bridgeX > -700 && bridgeX < width + 200) {
+                // Gothic Stone Towers
+                ctx.fillRect(bridgeX, baseHorizon - 330, 34, 330);
+                ctx.fillRect(bridgeX + 340, baseHorizon - 330, 34, 330);
+                // Bridge Deck
+                ctx.fillRect(bridgeX - 180, baseHorizon - 135, 740, 12);
+                // Main Suspension Cables
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(bridgeX - 180, baseHorizon - 135);
+                ctx.quadraticCurveTo(bridgeX - 70, baseHorizon - 145, bridgeX + 17, baseHorizon - 320);
+                ctx.quadraticCurveTo(bridgeX + 187, baseHorizon - 145, bridgeX + 357, baseHorizon - 320);
+                ctx.quadraticCurveTo(bridgeX + 460, baseHorizon - 145, bridgeX + 560, baseHorizon - 135);
+                ctx.stroke();
+            }
+
+            // One World Trade Center in Financial District Parallax
+            const wtcX = 1150 - camera.x * 0.18;
+            if (wtcX > -200 && wtcX < width + 200) {
+                ctx.beginPath();
+                ctx.moveTo(wtcX, baseHorizon);
+                ctx.lineTo(wtcX + 16, baseHorizon - 640);
+                ctx.lineTo(wtcX + 94, baseHorizon - 640);
+                ctx.lineTo(wtcX + 110, baseHorizon);
+                ctx.closePath();
+                ctx.fill();
+                // Spire
+                ctx.fillRect(wtcX + 53, baseHorizon - 750, 4, 110);
+            }
+
+            // Empire State Building in Midtown Parallax
+            const esbX = 1850 - camera.x * 0.18;
+            if (esbX > -200 && esbX < width + 200) {
+                ctx.fillRect(esbX, baseHorizon - 460, 110, 460);
+                ctx.fillRect(esbX + 16, baseHorizon - 540, 78, 80);
+                ctx.fillRect(esbX + 34, baseHorizon - 595, 42, 55);
+                ctx.fillRect(esbX + 52, baseHorizon - 675, 6, 80);
+            }
+            ctx.restore();
+        }
+
+        function drawBuildingsAndArchitecture() {
+            const mode = TIME_MODES[timeIndex];
+
+            for (let b of buildings) {
+                const sx = b.x - camera.x;
+                const sy = b.y - camera.y;
+                if (sx + b.w < -90 || sx > width + 90) continue;
+
+                // Central Park Layered Foliage Trees
+                if (b.type === 'PARK_TREE') {
+                    ctx.fillStyle = '#3b1d0e';
+                    ctx.fillRect(sx + b.w * 0.4, sy + 55, b.w * 0.2, b.h - 55);
+
+                    ctx.fillStyle = '#052e16';
+                    ctx.beginPath();
+                    ctx.arc(sx + b.w * 0.52, sy + 52, b.w * 0.58, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = b.foliageHue;
+                    ctx.beginPath();
+                    ctx.arc(sx + b.w * 0.48, sy + 44, b.w * 0.52, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#22c55e';
+                    ctx.globalAlpha = 0.45;
+                    ctx.beginPath();
+                    ctx.arc(sx + b.w * 0.36, sy + 32, b.w * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    continue;
+                }
+
+                // 3D-Shaded Facade Gradient (Lit side vs Shadowed side)
+                const bGrad = ctx.createLinearGradient(sx, sy, sx + b.w, sy);
+                bGrad.addColorStop(0, b.pal.trim);
+                bGrad.addColorStop(0.14, b.pal.main);
+                bGrad.addColorStop(0.88, b.pal.dark);
+                bGrad.addColorStop(1, '#04060c');
+                ctx.fillStyle = bGrad;
+                ctx.fillRect(sx, sy, b.w, b.h);
+
+                // Glass Curtain Wall Diagonal Sky Reflection Sheen
+                if (b.pal.glass) {
+                    const glassGrad = ctx.createLinearGradient(sx, sy, sx + b.w, sy + b.h * 0.6);
+                    glassGrad.addColorStop(0, mode.rimLight);
+                    glassGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.06)');
+                    glassGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = glassGrad;
+                    ctx.fillRect(sx + 4, sy + 10, b.w - 8, b.h - 55);
+                }
+
+                // Architectural Cornice / Rooftop Parapet
+                ctx.fillStyle = b.pal.trim;
+                ctx.fillRect(sx - 5, sy, b.w + 10, 11);
+                ctx.fillStyle = mode.rimLight;
+                ctx.fillRect(sx - 5, sy, b.w + 10, 2);
+
+                // Rooftop HVAC Mechanical Units
+                if (b.hasHVAC) {
+                    const hx = sx + b.w * 0.65;
+                    ctx.fillStyle = '#334155';
+                    ctx.fillRect(hx, sy - 18, 28, 18);
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(hx + 3, sy - 15, 10, 12);
+                }
+
+                // Classic NYC Cedar Water Tower
+                if (b.hasWaterTower) {
+                    const wtX = sx + b.w * 0.25;
+                    ctx.strokeStyle = '#475569';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(wtX - 11, sy);
+                    ctx.lineTo(wtX - 6, sy - 18);
+                    ctx.moveTo(wtX + 11, sy);
+                    ctx.lineTo(wtX + 6, sy - 18);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#78350f';
+                    ctx.fillRect(wtX - 14, sy - 46, 28, 28);
+                    // Steel Hoops
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(wtX - 14, sy - 40, 28, 2);
+                    ctx.fillRect(wtX - 14, sy - 26, 28, 2);
+                    // Conical Roof
+                    ctx.fillStyle = '#451a03';
+                    ctx.beginPath();
+                    ctx.moveTo(wtX - 16, sy - 46);
+                    ctx.lineTo(wtX, sy - 60);
+                    ctx.lineTo(wtX + 16, sy - 46);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Skyscraper Radio Antenna Spire with Strobe Beacon
+                if (b.hasSpire) {
+                    const spX = sx + b.w * 0.5;
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(spX, sy);
+                    ctx.lineTo(spX, sy - 85);
+                    ctx.stroke();
+
+                    if (Math.floor(Date.now() / 420) % 2 === 0) {
+                        const beacon = ctx.createRadialGradient(spX, sy - 87, 1, spX, sy - 87, 16);
+                        beacon.addColorStop(0, '#ffffff');
+                        beacon.addColorStop(0.4, '#f43f5e');
+                        beacon.addColorStop(1, 'rgba(244,63,94,0)');
+                        ctx.fillStyle = beacon;
+                        ctx.beginPath();
+                        ctx.arc(spX, sy - 87, 16, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Illuminated Recessed Office Windows
+                for (let w of b.windows) {
+                    const wy = sy + w.ry;
+                    if (wy < -20 || wy > height - 45) continue;
+                    const wx = sx + w.rx;
+
+                    // Window Frame Recess
+                    ctx.fillStyle = '#060911';
+                    ctx.fillRect(wx - 1, wy - 1, 15, 20);
+
+                    if (w.lit) {
+                        ctx.fillStyle = w.warm ? mode.windowLit : mode.windowCool;
+                        ctx.globalAlpha = mode.windowAlpha;
+                        ctx.fillRect(wx, wy, 13, 18);
+
+                        // Subtle Interior Venetian Blinds
+                        if (w.blinds > 0) {
+                            ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+                            ctx.fillRect(wx, wy, 13, 18 * w.blinds);
+                        }
+                    } else {
+                        ctx.fillStyle = '#1e293b';
+                        ctx.globalAlpha = 0.5;
+                        ctx.fillRect(wx, wy, 13, 18);
+                    }
+                }
+                ctx.globalAlpha = 1;
+
+                // Fire Escape Balconies & Ladders
+                if (b.hasFireEscape) {
+                    ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+                    ctx.lineWidth = 2;
+                    for (let fy = sy + 65; fy < sy + b.h - 90; fy += 68) {
+                        ctx.strokeRect(sx + 6, fy, 34, 12);
+                        ctx.beginPath();
+                        ctx.moveTo(sx + 28, fy + 12);
+                        ctx.lineTo(sx + 14, fy + 68);
+                        ctx.stroke();
+                    }
+                }
+
+                // Ground-Floor NYC Storefront & Awning
+                const shopY = sy + b.h - 44;
+                if (shopY < height + 20) {
+                    ctx.fillStyle = '#090d16';
+                    ctx.fillRect(sx + 8, shopY, b.w - 16, 44);
+                    // Warm Storefront Display Glass
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+                    ctx.fillRect(sx + 14, shopY + 12, b.w - 28, 28);
+                    // Fabric Awning
+                    ctx.fillStyle = b.awningColor;
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 6, shopY + 4);
+                    ctx.lineTo(sx + b.w - 6, shopY + 4);
+                    ctx.lineTo(sx + b.w - 2, shopY + 14);
+                    ctx.lineTo(sx + 2, shopY + 14);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Times Square Glowing LED Billboards with Ambient Spill
+                for (let bb of b.billboards) {
+                    const bx = sx + bb.rx;
+                    const by = sy + bb.ry;
+
+                    // Neon Ambient Glow Spill
+                    ctx.save();
+                    ctx.shadowColor = bb.glow;
+                    ctx.shadowBlur = 22;
+                    ctx.fillStyle = bb.bg;
+                    ctx.fillRect(bx, by, bb.rw, bb.rh);
+                    ctx.restore();
+
+                    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(bx, by, bb.rw, bb.rh);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 16px "Rajdhani", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(bb.title, bx + bb.rw / 2, by + bb.rh * 0.48);
+
+                    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                    ctx.font = '600 9px "Inter", sans-serif';
+                    ctx.fillText(bb.sub, bx + bb.rw / 2, by + bb.rh * 0.76);
+                }
+            }
+        }
+
+        function drawStreetAndTraffic() {
+            const streetScreenY = GROUND_Y - camera.y;
+            if (streetScreenY > height + 60) return;
+
+            // Concrete Sidewalk Curb
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(0, streetScreenY, width, 12);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, streetScreenY + 12, width, 4);
+
+            // Wet-Look Asphalt Road
+            const roadGrad = ctx.createLinearGradient(0, streetScreenY + 16, 0, height + 100);
+            roadGrad.addColorStop(0, '#0f172a');
+            roadGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = roadGrad;
+            ctx.fillRect(0, streetScreenY + 16, width, height - streetScreenY + 100);
+
+            // Reflective Rain Puddles on Asphalt
+            for (let pud of puddles) {
+                const px = pud.x - camera.x;
+                if (px + pud.w < 0 || px > width) continue;
+                ctx.fillStyle = isRaining ? 'rgba(56, 189, 248, 0.22)' : 'rgba(148, 163, 184, 0.1)';
+                ctx.beginPath();
+                ctx.ellipse(px + pud.w / 2, streetScreenY + 34, pud.w / 2, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Double Yellow NYC Road Divider
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([32, 26]);
+            ctx.beginPath();
+            ctx.moveTo(-(camera.x % 58), streetScreenY + 38);
+            ctx.lineTo(width, streetScreenY + 38);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Streetlamps with Volumetric Light Cones & Hydrants
+            for (let p of streetProps) {
+                const sx = p.x - camera.x;
+                if (sx < -60 || sx > width + 60) continue;
+
+                if (p.type === 'LAMP') {
+                    // Volumetric Light Cone
+                    const cone = ctx.createLinearGradient(sx + 18, streetScreenY - 82, sx + 18, streetScreenY + 16);
+                    cone.addColorStop(0, 'rgba(254, 240, 138, 0.22)');
+                    cone.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    ctx.fillStyle = cone;
+                    ctx.beginPath();
+                    ctx.moveTo(sx + 14, streetScreenY - 82);
+                    ctx.lineTo(sx + 22, streetScreenY - 82);
+                    ctx.lineTo(sx + 56, streetScreenY + 16);
+                    ctx.lineTo(sx - 20, streetScreenY + 16);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = '#334155';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, streetScreenY);
+                    ctx.lineTo(sx, streetScreenY - 84);
+                    ctx.lineTo(sx + 18, streetScreenY - 84);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fef9c3';
+                    ctx.beginPath();
+                    ctx.arc(sx + 18, streetScreenY - 82, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.fillRect(sx - 4, streetScreenY - 14, 8, 14);
+                    ctx.fillStyle = '#ef4444';
+                    ctx.fillRect(sx - 6, streetScreenY - 11, 12, 3);
+                }
+            }
+
+            // Articulated NYC Pedestrians
+            for (let ped of pedestrians) {
+                const sx = ped.x - camera.x;
+                if (sx < -30 || sx > width + 30) continue;
+                const jumpY = ped.cheerTimer > 0 ? Math.abs(Math.sin(Date.now() * 0.015)) * 6 : 0;
+                const stride = Math.sin(ped.walkPhase) * 4;
+
+                // Legs
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(sx, streetScreenY - 10 - jumpY);
+                ctx.lineTo(sx + stride, streetScreenY - jumpY);
+                ctx.moveTo(sx, streetScreenY - 10 - jumpY);
+                ctx.lineTo(sx - stride, streetScreenY - jumpY);
+                ctx.stroke();
+
+                // Coat
+                ctx.fillStyle = ped.coat;
+                ctx.fillRect(sx - 4.5, streetScreenY - 22 - jumpY, 9, 13);
+
+                // Head
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.arc(sx, streetScreenY - 26 - jumpY, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Detailed NYC Yellow Cabs & Cars with Headlight Beams
+            for (let car of trafficCars) {
+                const sx = car.x - camera.x;
+                if (sx < -140 || sx > width + 140) continue;
+                const carY = streetScreenY + 12;
+
+                // Headlight Beam Cone
+                const beamX = sx + car.dir * 36;
+                const beamGrad = ctx.createLinearGradient(beamX, carY - 6, beamX + car.dir * 95, carY + 4);
+                beamGrad.addColorStop(0, 'rgba(254, 249, 195, 0.35)');
+                beamGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+                ctx.fillStyle = beamGrad;
+                ctx.beginPath();
+                ctx.moveTo(beamX, carY - 8);
+                ctx.lineTo(beamX + car.dir * 95, carY - 16);
+                ctx.lineTo(beamX + car.dir * 95, carY + 10);
+                ctx.lineTo(beamX, carY - 2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Car Chassis
+                ctx.fillStyle = car.color;
+                ctx.beginPath();
+                ctx.roundRect(sx - 36, carY - 15, 72, 16, 5);
+                ctx.fill();
+
+                // Roof & Tinted Windows
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(sx - 20, carY - 25, 40, 11, 3);
+                ctx.fill();
+
+                // Taxi Medallion Light
+                if (car.isTaxi) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(sx - 6, carY - 29, 12, 4);
+                }
+
+                // Headlight & Taillight
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(sx + car.dir * 34 - 2, carY - 10, 4, 4);
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(sx - car.dir * 34 - 2, carY - 10, 4, 4);
+
+                // Wheels with Rim Highlights
+                ctx.fillStyle = '#090d16';
+                ctx.beginPath();
+                ctx.arc(sx - 21, carY + 2, 6, 0, Math.PI * 2);
+                ctx.arc(sx + 21, carY + 2, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(sx - 21, carY + 2, 2.5, 0, Math.PI * 2);
+                ctx.arc(sx + 21, carY + 2, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawCollectiblesAndCrime() {
+            // 1. Holographic Spider-Bots
+            for (let bot of spiderBots) {
+                if (bot.collected) continue;
+                const sx = bot.x - camera.x;
+                const sy = bot.y - camera.y + Math.sin(bot.bob) * 5;
+                if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) continue;
+
+                const glow = ctx.createRadialGradient(sx, sy, 2, sx, sy, 26);
+                glow.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+                glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 26, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Mechanical Spider Legs
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(sx - 13, sy + 4); ctx.lineTo(sx + 13, sy + 4);
+                ctx.moveTo(sx - 11, sy - 2); ctx.lineTo(sx + 11, sy - 2);
+                ctx.stroke();
+
+                // Red Carapace
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.arc(sx, sy, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cyan Optical Sensor
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(sx, sy - 1, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Active Crime Event
+            if (activeCrime) {
+                const crimeSx = activeCrime.x - camera.x;
+                const crimeSy = activeCrime.y - camera.y;
+
+                // Holographic Threat Pillar
+                const beam = ctx.createLinearGradient(crimeSx, crimeSy - 480, crimeSx, crimeSy);
+                beam.addColorStop(0, 'rgba(244, 63, 94, 0)');
+                beam.addColorStop(1, 'rgba(244, 63, 94, 0.22)');
+                ctx.fillStyle = beam;
+                ctx.fillRect(crimeSx - 28, crimeSy - 480, 56, 480);
+
+                // Off-screen Edge Indicator Pill
+                if (crimeSx < 30 || crimeSx > width - 30) {
+                    const edgeX = Math.max(38, Math.min(width - 38, crimeSx));
+                    const edgeY = Math.max(120, Math.min(height - 120, crimeSy));
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(edgeX, edgeY, 17, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.font = 'bold 14px Rajdhani';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('!', edgeX, edgeY + 5);
+                }
+
+                for (let e of activeCrime.enemies) {
+                    const ex = e.x - camera.x;
+                    const ey = e.y - camera.y;
+                    if (ex < -60 || ex > width + 60) continue;
+
+                    if (e.type === 'DRONE') {
+                        // Sleek Tactical Quad-Drone
+                        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#1e293b';
+                        ctx.strokeStyle = '#f43f5e';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.ellipse(ex, ey, 22, 10, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        // Thruster Glow
+                        ctx.fillStyle = '#f43f5e';
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        // Armored Mercenary
+                        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : '#1e293b';
+                        ctx.fillRect(ex - 9, ey - 20, 18, 38);
+                        ctx.fillStyle = '#f43f5e';
+                        ctx.fillRect(ex - 7, ey - 16, 14, 6);
+
+                        ctx.fillStyle = '#fca5a5';
+                        ctx.beginPath();
+                        ctx.arc(ex, ey - 26, 6.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Sleek Floating Health Bar
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                    ctx.fillRect(ex - 16, ey - 42, 32, 4);
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.fillRect(ex - 16, ey - 42, 32 * (e.hp / e.maxHp), 4);
+                }
+            }
+        }
+
+        function drawDiegeticReticleAndWeb() {
+            // Diegetic Anchor Reticle when airborne
+            if (!player.isSwinging && !player.onGround && player.onWall === 0) {
+                const candidate = findWebAnchor(true) || findWebAnchor(false);
+                if (candidate) {
+                    const ax = candidate.x - camera.x;
+                    const ay = candidate.y - camera.y;
+                    const pulse = 10 + Math.sin(Date.now() * 0.01) * 2.5;
+
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, pulse, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            // Realistic Multi-Strand Braided Web Line
+            if (player.isSwinging && player.anchor) {
+                const px = player.x - camera.x + player.facing * 6;
+                const py = player.y - camera.y - 8;
+                const ax = player.anchor.x - camera.x;
+                const ay = player.anchor.y - camera.y;
+
+                ctx.save();
+                // Subtle web glow
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+
+                // Slight dynamic whip wave on initial attachment
+                if (player.webAttachAnim > 0) {
+                    const midX = (px + ax) * 0.5 + Math.sin(player.webAttachAnim * Math.PI * 3) * 18;
+                    const midY = (py + ay) * 0.5;
+                    ctx.quadraticCurveTo(midX, midY, ax, ay);
+                } else {
+                    ctx.lineTo(ax, ay);
+                }
+                ctx.stroke();
+
+                // Anchor Web Splatter Node
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function drawArticulatedSpiderMan() {
+            const sx = player.x - camera.x;
+            const sy = player.y - camera.y;
+
+            // High-Velocity Wind / Web-Zip Motion Trail
+            for (let i = 0; i < player.trail.length; i++) {
+                const t = player.trail[i];
+                const ratio = i / player.trail.length;
+                ctx.fillStyle = player.zipDashTimer > 0
+                    ? `rgba(56, 189, 248, ${t.alpha * 0.45})`
+                    : `rgba(244, 63, 94, ${t.alpha * 0.25})`;
+                ctx.beginPath();
+                ctx.arc(t.x - camera.x, t.y - camera.y, 11 * ratio, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.save();
+            ctx.translate(sx, sy);
+
+            // Landing Squash & Stretch
+            if (player.landSquash > 0) {
+                const sq = player.landSquash * 0.22;
+                ctx.scale(1 + sq, 1 - sq);
+            }
+
+            if (player.isFlipping) {
+                ctx.rotate(player.flipAngle);
+            } else if (player.isSwinging && player.anchor) {
+                const swingAngle = Math.atan2(player.anchor.y - player.y, player.anchor.x - player.x) + Math.PI / 2;
+                ctx.rotate(swingAngle * 0.48);
+            } else if (player.onWall !== 0) {
+                ctx.rotate(player.onWall * 0.14);
+            } else {
+                ctx.rotate(player.vx * 0.00024);
+            }
+
+            ctx.scale(player.facing, 1);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Ground Contact Shadow
+            if (player.onGround) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+                ctx.beginPath();
+                ctx.ellipse(0, 23, 14, 3.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Articulated Limbs (Back Arm & Back Leg first for depth)
+            if (player.onWall !== 0) {
+                const crawl = Math.sin(player.y * 0.13) * 8;
+                // Back limbs
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(-1, 6); ctx.lineTo(-7, 16 - crawl);
+                ctx.stroke();
+
+                // Front limbs
+                ctx.strokeStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.moveTo(1, 6); ctx.lineTo(10, 14 + crawl);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.moveTo(2, -4); ctx.lineTo(12, -13 - crawl);
+                ctx.stroke();
+            } else if (player.isSwinging) {
+                // Iconic One-Arm Web-Swing Extension + Tucked Knee
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(-2, 7); ctx.lineTo(-13, 14); ctx.lineTo(-8, 22);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.moveTo(2, 7); ctx.lineTo(10, 12); ctx.lineTo(6, 20);
+                ctx.stroke();
+
+                // Reaching Web-Shooter Arm
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(2, -6); ctx.lineTo(15, -19);
+                ctx.stroke();
+            } else if (player.onGround) {
+                if (Math.abs(player.vx) > 25) {
+                    const stride = Math.sin(player.runCycle) * 13;
+                    // Back leg
+                    ctx.strokeStyle = '#1e3a8a';
+                    ctx.lineWidth = 4.5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 8); ctx.lineTo(-stride, 22);
+                    ctx.stroke();
+                    // Front leg
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.beginPath();
+                    ctx.moveTo(0, 8); ctx.lineTo(stride, 22);
+                    ctx.stroke();
+                    // Pumping arm
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -4); ctx.lineTo(-stride * 0.85, 7);
+                    ctx.stroke();
+                } else {
+                    // Iconic Crouched Rooftop Perch
+                    ctx.strokeStyle = '#1e3a8a';
+                    ctx.lineWidth = 4.5;
+                    ctx.beginPath();
+                    ctx.moveTo(-2, 8); ctx.lineTo(-11, 14); ctx.lineTo(-6, 22);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.beginPath();
+                    ctx.moveTo(4, 8); ctx.lineTo(12, 14); ctx.lineTo(8, 22);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.moveTo(4, -2); ctx.lineTo(12, 15);
+                    ctx.stroke();
+                }
+            } else {
+                // Mid-Air Acrobatics
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(-2, 7); ctx.lineTo(-11, 17);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.moveTo(2, 7); ctx.lineTo(10, 15);
+                ctx.stroke();
+
+                ctx.strokeStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.moveTo(2, -5); ctx.lineTo(14, -10);
+                ctx.stroke();
+            }
+
+            // Shaded Athletic Torso (Blue Base + Red Chest Panel + Rim Highlight)
+            const torsoGrad = ctx.createLinearGradient(-8, -10, 8, 10);
+            torsoGrad.addColorStop(0, '#3b82f6');
+            torsoGrad.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = torsoGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, 1, 7.5, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const chestGrad = ctx.createLinearGradient(-4, -9, 6, 8);
+            chestGrad.addColorStop(0, '#fb7185');
+            chestGrad.addColorStop(0.5, '#e11d48');
+            chestGrad.addColorStop(1, '#9f1239');
+            ctx.fillStyle = chestGrad;
+            ctx.beginPath();
+            ctx.ellipse(1.5, -1, 5.5, 8.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Shaded Spider-Man Mask Head
+            const headGrad = ctx.createRadialGradient(5, -15, 1, 3, -13, 9);
+            headGrad.addColorStop(0, '#fb7185');
+            headGrad.addColorStop(0.6, '#e11d48');
+            headGrad.addColorStop(1, '#881337');
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            ctx.arc(3, -13, 8.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle Webbing Lines on Mask
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(3, -21); ctx.lineTo(3, -5);
+            ctx.moveTo(-4, -13); ctx.lineTo(10, -13);
+            ctx.stroke();
+
+            // Expressive White Lens with Black Frame
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#090d16';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(3, -15.5);
+            ctx.quadraticCurveTo(10, -17.5, 11, -12);
+            ctx.quadraticCurveTo(6, -10.5, 3, -15.5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawAtmosphericEffects() {
+            // Shockwave Rings
+            for (let sw of shockwaves) {
+                ctx.save();
+                ctx.strokeStyle = sw.color;
+                ctx.globalAlpha = Math.max(0, sw.alpha);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(sw.x - camera.x, sw.y - camera.y, sw.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Particles (Steam, Sparks, Web-Burst)
+            for (let p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x - camera.x, p.y - camera.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Dynamic Weather Rain Streaks
+            if (isRaining) {
+                ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                for (let r of rainDrops) {
+                    ctx.moveTo(r.x, r.y);
+                    ctx.lineTo(r.x - r.len * 0.22, r.y + r.len);
+                }
+                ctx.stroke();
+            }
+
+            // High-Velocity Peripheral Speed Lines
+            const speed = Math.hypot(player.vx, player.vy);
+            if (speed > 650 && gameStarted) {
+                const intensity = Math.min(0.28, (speed - 650) / 1800);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${intensity})`;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const yPos = ((i * 97 + Date.now() * 0.4) % height);
+                    const xStart = player.vx > 0 ? width - 120 : 0;
+                    ctx.moveTo(xStart, yPos);
+                    ctx.lineTo(xStart + 120, yPos);
+                }
+                ctx.stroke();
+            }
+
+            // Diegetic Floating Combat & Collectibles Text
+            ctx.font = '700 16px "Rajdhani", sans-serif';
+            ctx.textAlign = 'center';
+            for (let ft of floatingTexts) {
+                ctx.globalAlpha = Math.max(0, ft.life);
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+                ctx.fillText(ft.text, ft.x - camera.x + 1, ft.y - camera.y + 1);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x - camera.x, ft.y - camera.y);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function render() {
+            ctx.save();
+            if (screenShake > 0) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            drawAtmosphereAndSkyline();
+            drawBuildingsAndArchitecture();
+            drawStreetAndTraffic();
+            drawCollectiblesAndCrime();
+            drawDiegeticReticleAndWeb();
+            drawArticulatedSpiderMan();
+            drawAtmosphericEffects();
+
+            ctx.restore();
+        }
+
+        let lastTimestamp = 0;
+        function mainLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            update(dt);
+            render();
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            buildNewYorkCity();
+
+            const startBuilding = buildings.find(b => b.x > 8200) || buildings[10];
+            if (startBuilding) {
+                player.x = startBuilding.x + startBuilding.w * 0.5;
+                player.y = startBuilding.y - player.height / 2;
+                player.onGround = true;
+                camera.x = player.x - width * 0.5;
+                camera.y = player.y - height * 0.55;
+            }
+
+            updateHUD();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
